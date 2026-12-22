@@ -13,16 +13,25 @@ jobs:
 #     run : |
 #       read -p "pause"
 
+    - name: Free Disk Space (Ubuntu)
+      uses: jlumbroso/free-disk-space@main
+      with:
+        android: true
+        dotnet: true
+        haskell: true
+        large-packages: true
+        docker-images: true
+        preinstalled-runtimes: false
+        swap-storage: true
+
     - name: Initialize environment
       uses: ./.github/actions/init
       with:
         repo: openwrt
-
-    - name: Prepare Buildroot
-      uses: ./.github/actions/buildroot
-      with:
-        mode: none
         target: x86/64
+        full: off
+        ib: on
+        sdk: off
 
     - name: Customize
       uses: ./.github/actions/custom/x86-64
@@ -41,15 +50,8 @@ jobs:
 #       make package/smartdns/compile -j$(nproc) V=s
 #       make package/luci-app-smartdns/compile -j$(nproc) V=s
 
-    - name: Prepare ImageBuilder
-      run : |
-        IB_FILE=$(curl -s https://downloads.${{env.repo}}.org/releases/${{env.ver}}/targets/${{env.target}}/ | grep -oP 'href="\K${{env.repo}}-imagebuilder-${{env.ver}}[^"]*"' | tr -d '"')
-        wget -q https://downloads.${{env.repo}}.org/releases/${{env.ver}}/targets/${{env.target}}/$IB_FILE
-        mkdir -p openwrt-imagebuilder
-        tar --zstd -xf ${{env.repo}}-imagebuilder-*.tar.zst -C openwrt-imagebuilder --strip-components=1
-
     - name: Build image
-      working-directory: ./openwrt-imagebuilder
+      working-directory: ./openwrt-ib
       run : |
         sed -i 's/CONFIG_TARGET_ROOTFS_TARGZ=y/CONFIG_TARGET_ROOTFS_TARGZ=n/' ./.config
         sed -i 's/CONFIG_TARGET_ROOTFS_SQUASHFS=y/CONFIG_TARGET_ROOTFS_SQUASHFS=n/' ./.config
