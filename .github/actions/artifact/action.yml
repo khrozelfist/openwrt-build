@@ -45,7 +45,7 @@ runs:
           mv -f ./openwrt$1/bin/packages ./artifact/package/openwrt$1
         }
 
-        [ ${{env.full}} = 'on' ] && deliver
+        deliver
         [ ${{env.ib}} = 'on' ] && deliver '-ib'
         [ ${{env.sdk}} = 'on' ] && deliver '-sdk'
 
