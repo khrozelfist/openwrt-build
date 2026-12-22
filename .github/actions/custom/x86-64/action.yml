@@ -1,11 +1,15 @@
 name: "Customize x86-64"
+description: 
 runs:
   using: "composite"
   steps:
     - name: Customize x86-64
-      working-directory: ./openwrt
+#     working-directory: ./openwrt
       shell: bash
       run: |
+        [ ${{env.full}} == 'on' ] && cd ./openwrt
+        [ ${{env.ib}} == 'on' ] && cd ./openwrt-ib
+
         cat >> ./.config <<EOF
         # CONFIG_VHDX_IMAGES=y
         # CONFIG_GRUB_EFI_IMAGES=y
