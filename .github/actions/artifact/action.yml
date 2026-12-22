@@ -11,8 +11,8 @@ runs:
         INFO=$(find ./$MAIN/bin/targets/ -type f ! -size +5M ! -path "*/packages*")
         [ "$INFO" ] && cp -rf $INFO ./artifact/buildinfo/
         find ./$MAIN/bin/targets/ -path "*/packages" -prune -o -type f -printf "%p %s\n" >./artifact/buildinfo/targets.output
-        find ./openwrt/bin/ -type f -regex '.*\.\(ipk\|apk\)$' >./artifact/buildinfo/packages.${{env.mode}}
-        find ./openwrt/ >./artifact/buildinfo/files.${{env.mode}}
+        find ./openwrt/bin/ -type f -regex '.*\.\(ipk\|apk\)$' >./artifact/buildinfo/packages
+        find ./openwrt/ >./artifact/buildinfo/files
         [ -d ./openwrt-imagebuilder/ ] && \
         find ./openwrt-imagebuilder/packages >./artifact/buildinfo/packages.ib && \
         find ./openwrt-imagebuilder/ >./artifact/buildinfo/files.ib
