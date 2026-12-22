@@ -33,7 +33,7 @@ runs:
 
         deliver() {
           mkdir -p ./artifact/buildinfo/openwrt$1
-          find ./openwrt$1/bin/targets/ -type f ! -size +5M ! -path "*/packages/*" -exec cp -rf {} ./artifact/buildinfo/openwrt$1/ +
+          find ./openwrt$1/bin/targets/ -type f ! -size +5M ! -path "*/packages/*" -exec cp -rf {} ./artifact/buildinfo/openwrt$1/ \;
           find ./openwrt$1/bin/targets/ -path "*/packages" -prune -o -type f -printf "%p %s\n" >./artifact/buildinfo/openwrt$1/targets
           find ./openwrt$1/bin/ -type f -regex '.*\.\(ipk\|apk\)$' >./artifact/buildinfo/openwrt$1/packages
           find ./openwrt$1/ >./artifact/buildinfo/openwrt$1/files
