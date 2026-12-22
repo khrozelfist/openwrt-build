@@ -8,21 +8,21 @@ runs:
       run : |
         # [ -f ./artifact/buildinfo/config.ib ] && MAIN=openwrt-imagebuilder
         # [ -f ./artifact/buildinfo/config.ib ] || MAIN=openwrt
-        [ ${{env.full}} == 'on' ] && MAIN=openwrt
-        [ ${{env.ib}} == 'on' ] && MAIN=openwrt-ib
+        # [ ${{env.full}} == 'on' ] && MAIN=openwrt
+        # [ ${{env.ib}} == 'on' ] && MAIN=openwrt-ib
 
-        INFO=$(find ./$MAIN/bin/targets/ -type f ! -size +5M ! -path "*/packages*")
-        [ "$INFO" ] && cp -rf $INFO ./artifact/buildinfo/
-        find ./$MAIN/bin/targets/ -path "*/packages" -prune -o -type f -printf "%p %s\n" >./artifact/buildinfo/targets.output
-        find ./openwrt/bin/ -type f -regex '.*\.\(ipk\|apk\)$' >./artifact/buildinfo/packages
-        find ./openwrt/ >./artifact/buildinfo/files
-        [ -d ./openwrt-ib/ ] && \
-        find ./openwrt-ib/packages >./artifact/buildinfo/packages.ib && \
-        find ./openwrt-ib/ >./artifact/buildinfo/files.ib
+        # INFO=$(find ./$MAIN/bin/targets/ -type f ! -size +5M ! -path "*/packages*")
+        # [ "$INFO" ] && cp -rf $INFO ./artifact/buildinfo/
+        # find ./$MAIN/bin/targets/ -path "*/packages" -prune -o -type f -printf "%p %s\n" >./artifact/buildinfo/targets.output
+        # find ./openwrt/bin/ -type f -regex '.*\.\(ipk\|apk\)$' >./artifact/buildinfo/packages
+        # find ./openwrt/ >./artifact/buildinfo/files
+        # [ -d ./openwrt-ib/ ] && \
+        # find ./openwrt-ib/packages >./artifact/buildinfo/packages.ib && \
+        # find ./openwrt-ib/ >./artifact/buildinfo/files.ib
 
-        mkdir -p ./openwrt/bin/packages
-        rm -rf ./openwrt/bin/packages/*/base
-        mv -f ./openwrt/bin/packages ./artifact/package
+        # mkdir -p ./openwrt/bin/packages
+        # rm -rf ./openwrt/bin/packages/*/base
+        # mv -f ./openwrt/bin/packages ./artifact/package
         # PKG=$(find ./openwrt/bin/packages/ -type f -regex '.*\.\(ipk\|apk\)$')
         # [ "$PKG" ] && cp -rf $PKG ./artifact/package/
 
@@ -30,6 +30,23 @@ runs:
         # rm -rf $(find ./artifact/firmware/ -type f -name "*.bin")
         # rm -rf $(find ./artifact/firmware/ -type f -name "*.tar.gz")
         # rm -rf $(find ./artifact/firmware/ -type f -name "*.img*" | grep -v "combined-efi")
+
+        deliver() {
+          mkdir -p ./artifact/buildinfo/openwrt$1
+          find ./openwrt$1/bin/targets/ -type f ! -size +5M ! -path "*/packages/*" -exec cp -rf {} ./artifact/buildinfo/openwrt$1/ +
+          find ./openwrt$1/bin/targets/ -path "*/packages" -prune -o -type f -printf "%p %s\n" >./artifact/buildinfo/openwrt$1/targets
+          find ./openwrt$1/bin/ -type f -regex '.*\.\(ipk\|apk\)$' >./artifact/buildinfo/openwrt$1/packages
+          find ./openwrt$1/ >./artifact/buildinfo/openwrt$1/files
+
+          mkdir -p ./openwrt$1/bin/packages
+          mkdir -p ./artifact/package/openwrt$1
+          # rm -rf ./openwrt$1/bin/packages/*/base
+          mv -f ./openwrt$1/bin/packages ./artifact/package/openwrt$1
+        }
+
+        [ ${{env.full}} = 'on' ] && deliver
+        [ ${{env.ib}} = 'on' ] && deliver '-ib'
+        [ ${{env.sdk}} = 'on' ] && deliver '-sdk'
 
     - name: Deliver buildinfo
       uses: actions/upload-artifact@v4
