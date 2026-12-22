@@ -1,21 +1,24 @@
 name: "Deliver artifact"
+description:
 runs:
   using: "composite"
   steps:
     - name: Prepare artifact
       shell: bash
       run : |
-        [ -f ./artifact/buildinfo/config.ib ] && MAIN=openwrt-imagebuilder
-        [ -f ./artifact/buildinfo/config.ib ] || MAIN=openwrt
+        # [ -f ./artifact/buildinfo/config.ib ] && MAIN=openwrt-imagebuilder
+        # [ -f ./artifact/buildinfo/config.ib ] || MAIN=openwrt
+        [ ${{env.full}} == 'on' ] && MAIN=openwrt
+        [ ${{env.ib}} == 'on' ] && MAIN=openwrt-ib
 
         INFO=$(find ./$MAIN/bin/targets/ -type f ! -size +5M ! -path "*/packages*")
         [ "$INFO" ] && cp -rf $INFO ./artifact/buildinfo/
         find ./$MAIN/bin/targets/ -path "*/packages" -prune -o -type f -printf "%p %s\n" >./artifact/buildinfo/targets.output
         find ./openwrt/bin/ -type f -regex '.*\.\(ipk\|apk\)$' >./artifact/buildinfo/packages
         find ./openwrt/ >./artifact/buildinfo/files
-        [ -d ./openwrt-imagebuilder/ ] && \
-        find ./openwrt-imagebuilder/packages >./artifact/buildinfo/packages.ib && \
-        find ./openwrt-imagebuilder/ >./artifact/buildinfo/files.ib
+        [ -d ./openwrt-ib/ ] && \
+        find ./openwrt-ib/packages >./artifact/buildinfo/packages.ib && \
+        find ./openwrt-ib/ >./artifact/buildinfo/files.ib
 
         mkdir -p ./openwrt/bin/packages
         rm -rf ./openwrt/bin/packages/*/base
