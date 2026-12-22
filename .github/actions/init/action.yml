@@ -1,20 +1,26 @@
 name: "Initialize environment"
+description: "Initialize OpenWrt build environment"
 inputs:
   repo:
     required: false
     default: "openwrt"
+    description: "OpenWrt repository name"
   target:
     required: false
     default: "x86/64"
+    description: "Target platform"
   full:
     required: false
     default: "on"
+    description: "Full source build"
   ib:
     required: false
     default: "off"
+    description: "Use ImageBuilder"
   sdk:
     required: false
     default: "off"
+    description: "Use SDK"
 runs:
   using: "composite"
   steps:
@@ -48,25 +54,25 @@ runs:
         echo "board=$(echo ${{inputs.target}} | awk -F / '{print$1}')" >> $GITHUB_ENV
         echo "subtarget=$(echo ${{inputs.target}} | awk -F / '{print$2}')" >> $GITHUB_ENV
 
-        if [ ${{inputs.full}} == on ]; then
+        if [ ${{inputs.full}} == 'on' ]; then
           git clone https://github.com/openwrt/openwrt.git
           cd openwrt
-          git checkout ${{env.tag}}
+          git checkout v$LATEST
         # else
         # mkdir -p ./openwrt
         # mkdir -p ./openwrt/bin/
         fi
 
-        if [ ${{inputs.ib}} == on ]; then
-          IB_FILE=$(curl -s https://downloads.${{env.repo}}.org/releases/${{env.ver}}/targets/${{env.target}}/ | grep -oP 'href="\K${{env.repo}}-imagebuilder-${{env.ver}}[^"]*"' | tr -d '"')
-          wget -q https://downloads.${{env.repo}}.org/releases/${{env.ver}}/targets/${{env.target}}/$IB_FILE
-          mkdir -p openwrt-imagebuilder
-          tar --zstd -xf ${{env.repo}}-imagebuilder-*.tar.zst -C openwrt-ib --strip-components=1
+        if [ ${{inputs.ib}} == 'on' ]; then
+          IB_FILE=$(curl -s https://downloads.${{inputs.repo}}.org/releases/$LATEST/targets/${{inputs.target}}/ | grep -oP 'href="\K${{inputs.repo}}-imagebuilder-'$LATEST'[^"]*"' | tr -d '"')
+          wget -q https://downloads.${{inputs.repo}}.org/releases/$LATEST/targets/${{inputs.target}}/$IB_FILE
+          mkdir -p openwrt-ib
+          tar --zstd -xf ${{inputs.repo}}-imagebuilder-*.tar.zst -C openwrt-ib --strip-components=1
         fi
 
-        if [ ${{inputs.sdk}} == on ]; then
-          SDK_FILE=$(curl -s https://downloads.openwrt.org/releases/${{env.ver}}/targets/${{inputs.target}}/ | grep -oP 'href="\Kopenwrt-sdk-${{env.ver}}[^"]*"' | tr -d '"')
-          wget -q https://downloads.openwrt.org/releases/${{env.ver}}/targets/${{inputs.target}}/$SDK_FILE
-          mkdir -p ./openwrt
+        if [ ${{inputs.sdk}} == 'on' ]; then
+          SDK_FILE=$(curl -s https://downloads.${{inputs.repo}}.org/releases/$LATEST/targets/${{inputs.target}}/ | grep -oP 'href="\K${{inputs.repo}}-sdk-'$LATEST'[^"]*"' | tr -d '"')
+          wget -q https://downloads.${{inputs.repo}}.org/releases/$LATEST/targets/${{inputs.target}}/$SDK_FILE
+          mkdir -p ./openwrt-sdk
           tar --zstd -xf openwrt-sdk-*.tar.zst -C openwrt-sdk --strip-components=1
         fi
