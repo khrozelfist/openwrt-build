@@ -50,7 +50,7 @@ runs:
         # /etc/init.d/lucky.daji enable
         EOF
 
-        [ ${{env.mode}} == none ] && exit 0
+        [ ${{env.full}} == 'off' ] && exit 0
 
         # wget -qO $(ls -d ./target/linux/x86/patches-*)/600-bnx2x-warpcore-8727-2g5.patch https://raw.githubusercontent.com/JAMESMTL/snippets/master/bnx2x/patches/bnx2x_warpcore_8727_2_5g_sgmii_txfault.patch
 
