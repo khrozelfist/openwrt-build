@@ -48,6 +48,8 @@ runs:
         [ ${{env.ib}} = 'on' ] && deliver '-ib'
         [ ${{env.sdk}} = 'on' ] && deliver '-sdk'
 
+        exit 0
+
     - name: Deliver buildinfo
       uses: actions/upload-artifact@v4
       with:
