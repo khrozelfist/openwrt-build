@@ -33,6 +33,7 @@ runs:
 
         deliver() {
           mkdir -p ./artifact/buildinfo/openwrt$1
+          mkdir -p ./openwrt$1/bin/targets
           cp ./openwrt$1/.config ./artifact/buildinfo/openwrt$1/config || true
           find ./openwrt$1/bin/targets/ -type f ! -size +5M ! -path "*/packages/*" -exec cp -rf {} ./artifact/buildinfo/openwrt$1/ \;
           find ./openwrt$1/bin/targets/ -path "*/packages" -prune -o -type f -printf "%p %s\n" >./artifact/buildinfo/openwrt$1/targets
